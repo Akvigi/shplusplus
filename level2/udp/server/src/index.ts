@@ -15,4 +15,6 @@ socket.on('close', () => {
     console.log('server connection closed')
 })
 
-socket.bind(port)
+socket.bind(port, () => {
+    console.log('UDP server started on port 3000')
+})
