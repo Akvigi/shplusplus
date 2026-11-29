@@ -25,5 +25,10 @@ export const setupAuthRouting = (router: Router) => {
 
     res.status(400).send({ error: "Invalid data" });
   });
-  router.post("/api/v1/logout", (req, res) => {});
+  router.post("/api/v1/logout", (req, res) => {
+    if (req.session.userId) {
+      req.session.userId = undefined;
+    }
+    res.send({ ok: true });
+  });
 };

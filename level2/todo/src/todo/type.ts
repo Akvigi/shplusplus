@@ -7,6 +7,10 @@ export interface TodoItemType extends RawTodoItemType {
   checked: boolean;
 }
 
+export interface ServerTodoItemType extends TodoItemType {
+  item: string;
+}
+
 export const isRawToDo = (value: unknown): value is RawTodoItemType => {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
