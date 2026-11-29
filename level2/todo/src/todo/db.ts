@@ -1,6 +1,10 @@
 import type { RawTodoItemType, TodoItemType } from "./type.ts";
 import { Todos } from "./data.ts";
 
+export const getTodoItems = () => {
+  return Todos;
+};
+
 export const saveToDo = (item: RawTodoItemType) => {
   let id: number = 0;
   if (Todos.length > 0) {

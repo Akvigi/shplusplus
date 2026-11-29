@@ -1,55 +1,37 @@
 import express from "express";
-import { deleteToDoByID, saveToDo, updateToDo } from "./db.ts";
-import type { RawTodoItemType, TodoItemType } from "./type.ts";
-import { Todos } from "./data.ts";
+import session from "express-session";
+import sessionFileStore from "session-file-store";
+import { setupTodoRouting } from "./todo/index.ts";
+import { setupAuthRouting } from "./auth/index.ts";
+import { checkUserExistsById } from "./auth/db.ts";
 
 const SERVER_PORT = 3005;
+
+const FileStore = sessionFileStore(session);
 
 const app = express();
 const router = express.Router();
 
+app.use(
+  session({
+    store: new FileStore({}),
+    secret: "secretus",
+    resave: true,
+    saveUninitialized: true,
+  }),
+);
+
 router.use("/api", express.json());
-
-router.get("/api/v1/items", (_req, res) => {
-  res.send({ items: Todos });
-});
-router.delete("/api/v1/items", (req, res) => {
-  const id = Number(req.body.id);
-  if (!isNaN(id)) {
-    deleteToDoByID(id);
-    res.send({ ok: true });
+router.use("/api/v1/items", (req, res, next) => {
+  if (!req.session.userId || !checkUserExistsById(req.session.userId)) {
+    res.status(401).send({ error: "forbidden" });
   } else {
-    res.status(404).send({
-      error: true,
-      message: "Not found",
-    });
+    next();
   }
 });
-router.post("/api/v1/items", (req, res) => {
-  const body = req.body;
 
-  if (body satisfies RawTodoItemType) {
-    const id = saveToDo(body);
-    res.send({ id });
-  } else {
-    res.status(400).send({
-      error: true,
-      message: "Invalid data",
-    });
-  }
-});
-router.put("/api/v1/items", (req, res) => {
-  const body = req.body;
-
-  if (body satisfies TodoItemType) {
-    res.send(updateToDo(body));
-  } else {
-    res.status(400).send({
-      error: true,
-      message: "Invalid data",
-    });
-  }
-});
+setupAuthRouting(router);
+setupTodoRouting(router);
 
 router.use(express.static("public"));
 app.use("/", router);
