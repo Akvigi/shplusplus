@@ -8,7 +8,7 @@ export interface TodoItemType extends RawTodoItemType {
 }
 
 export interface ServerTodoItemType extends TodoItemType {
-  item: string;
+  authorId: string;
 }
 
 export const isRawToDo = (value: unknown): value is RawTodoItemType => {

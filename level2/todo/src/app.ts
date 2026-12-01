@@ -3,7 +3,8 @@ import session from "express-session";
 import sessionFileStore from "session-file-store";
 import { setupTodoRouting } from "./todo/index.ts";
 import { setupAuthRouting } from "./auth/index.ts";
-import { checkUserExistsById } from "./auth/db.ts";
+import { middlewareAuthCheck } from "./auth/helpers.ts";
+import { setupGlobalV2Routing } from "./globalRouting.ts";
 
 const SERVER_PORT = 3005;
 
@@ -22,16 +23,11 @@ app.use(
 );
 
 router.use("/api", express.json());
-router.use("/api/v1/items", (req, res, next) => {
-  if (!req.session.userId || !checkUserExistsById(req.session.userId)) {
-    res.status(401).send({ error: "forbidden" });
-  } else {
-    next();
-  }
-});
+router.use("/api/v1/items", middlewareAuthCheck);
 
 setupAuthRouting(router);
 setupTodoRouting(router);
+setupGlobalV2Routing(router);
 
 router.use(express.static("public"));
 app.use("/", router);
