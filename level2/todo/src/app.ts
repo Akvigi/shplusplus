@@ -1,3 +1,4 @@
+import "./global.ts";
 import express from "express";
 import session from "express-session";
 import sessionFileStore from "session-file-store";
@@ -5,8 +6,9 @@ import { setupTodoRouting } from "./todo/index.ts";
 import { setupAuthRouting } from "./auth/index.ts";
 import { middlewareAuthCheck } from "./auth/helpers.ts";
 import { errorMiddleware } from "./helpers/error.ts";
+import { connectToMongoDB, disconnectFromMongoDB } from "./db/db.ts";
 
-const SERVER_PORT = 3005;
+const SERVER_PORT = Number(process.env.SERVER_PORT);
 
 const FileStore = sessionFileStore(session);
 
@@ -16,7 +18,7 @@ const router = express.Router();
 app.use(
   session({
     store: new FileStore({}),
-    secret: "secretus",
+    secret: process.env.SESSION_SECRET as string,
     resave: true,
     saveUninitialized: true,
   }),
@@ -24,7 +26,6 @@ app.use(
 
 router.use("/api", express.json());
 router.use("/api/v1/items", middlewareAuthCheck);
-
 setupAuthRouting(router);
 setupTodoRouting(router);
 
@@ -33,6 +34,21 @@ router.use("/api", errorMiddleware);
 router.use(express.static("public"));
 app.use("/", router);
 
-app.listen(SERVER_PORT, () => {
+const server = app.listen(SERVER_PORT, async () => {
+  await connectToMongoDB();
   console.log(`Server listening on port ${SERVER_PORT}`);
 });
+
+let isClosing = false;
+
+const cleanUp = () => {
+  if (!isClosing) {
+    isClosing = true;
+    server.close(async () => {
+      await disconnectFromMongoDB();
+    });
+  }
+};
+
+process.on("SIGINT", cleanUp);
+process.on("SIGTERM", cleanUp);
