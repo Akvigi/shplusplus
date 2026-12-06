@@ -161,7 +161,7 @@ vite.config.ts.timestamp-*
 **/node_modules/
 **/dist/
 **/build/
-*.tsbuildinfo
+**/sessions/
 
 # IDE
 .idea/

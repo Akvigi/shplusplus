@@ -13,6 +13,18 @@ export const isAuthUser = (value: unknown): value is AuthUser => {
     v.pass !== ""
   );
 };
+export const isStoredUser = (value: unknown): value is UserType => {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.login === "string" &&
+    v.login.trim() !== "" &&
+    typeof v.pass === "string" &&
+    v.pass !== "" &&
+    typeof v.id === "string" &&
+    v.id !== ""
+  );
+};
 
 export interface UserType {
   id: string;

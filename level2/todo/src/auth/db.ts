@@ -1,27 +1,23 @@
 import type { AuthUser, UserType } from "./type.ts";
-import { Users } from "./data.ts";
+import { loadUsers, saveUserToStore } from "./data.ts";
 import { checkPassword, hashPassword } from "./helpers.ts";
 
 export const getUsers = () => {
-  return Users;
+  return loadUsers();
 };
 
-export const saveUser = (item: AuthUser) => {
-  let ok = !Users.some((i) => i.login === item.login);
+export const saveUser = async (item: AuthUser) => {
+  await saveUserToStore({
+    login: item.login,
+    id: crypto.randomUUID(),
+    pass: hashPassword(item.pass),
+  });
 
-  if (ok) {
-    Users.push({
-      login: item.login,
-      id: crypto.randomUUID(),
-      pass: hashPassword(item.pass),
-    });
-  }
-
-  return { ok };
+  return { ok: true };
 };
 
-export const checkLoginData = (user: AuthUser) => {
-  const userInBase = Users.find((v) => v.login === user.login);
+export const checkLoginData = async (user: AuthUser) => {
+  const userInBase = (await loadUsers()).find((v) => v.login === user.login);
   let authorized = false;
 
   if (userInBase) {
@@ -30,6 +26,6 @@ export const checkLoginData = (user: AuthUser) => {
 
   return { ok: authorized, id: userInBase?.id };
 };
-export const checkUserExistsById = (id: UserType["id"]) => {
-  return !!Users.find((v) => v.id === id);
+export const checkUserExistsById = async (id: UserType["id"]) => {
+  return !!(await getUsers()).find((v) => v.id === id);
 };

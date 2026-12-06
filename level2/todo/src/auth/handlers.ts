@@ -3,18 +3,18 @@ import { checkLoginData, saveUser } from "./db.ts";
 import type { Request, Response } from "express";
 
 const AuthHandlers = {
-  register: (req: Request, res: Response) => {
+  register: async (req: Request, res: Response) => {
     const body = req.body;
     if (isAuthUser(body)) {
-      return res.send({ ok: saveUser(body).ok });
+      return res.send({ ok: (await saveUser(body)).ok });
     }
 
     res.status(400).send({ error: "Invalid data" });
   },
-  login: (req: Request, res: Response) => {
+  login: async (req: Request, res: Response) => {
     const body = req.body;
     if (isAuthUser(body)) {
-      const { ok, id } = checkLoginData(body);
+      const { ok, id } = await checkLoginData(body);
       if (ok && id) {
         req.session.userId = id;
         return res.send({ ok });

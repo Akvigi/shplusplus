@@ -1,37 +1,66 @@
-import type { RawTodoItemType, TodoItemType } from "./type.ts";
-import { Todos } from "./data.ts";
+import { isToDoItem, type RawTodoItemType, type TodoItemType } from "./type.ts";
+import { loadTodos, saveTodos } from "./data.ts";
+import { ServerError } from "../helpers/error.ts";
 
-export const getTodoItems = (userId: string) => {
-  return Todos.filter((i) => i.authorId === userId);
+export const getTodoItems = async (userId: string) => {
+  return (await loadTodos()).filter((i) => i.authorId === userId);
 };
 
-export const saveToDo = (item: RawTodoItemType, authorId: string) => {
+export const saveToDo = async (item: RawTodoItemType, authorId: string) => {
   let id: number = 1;
-  if (Todos.length > 0) {
-    id = (Todos.at(-1) as TodoItemType).id + 1;
+
+  const todos = await loadTodos();
+
+  if (todos.length > 0) {
+    id = (todos.at(-1) as TodoItemType).id + 1;
   }
 
-  Todos.push({ ...item, id, checked: false, authorId });
+  todos.push({ ...item, id, checked: false, authorId });
+
+  await saveTodos(todos);
 
   return id;
 };
-export const updateToDo = (item: TodoItemType, authorId: string) => {
-  const index = Todos.findIndex(
+export const updateToDo = async (item: TodoItemType, authorId: string) => {
+  if (!isToDoItem(item)) {
+    throw new ServerError(400, "data is corrupted");
+  }
+
+  const todos = await loadTodos();
+  const index = todos.findIndex(
     (i) => i.id === item.id && i.authorId === authorId,
   );
 
-  if (index > -1) {
-    Todos.splice(index, 1, { ...item, authorId });
+  if (index === -1) {
+    throw new ServerError(404, "Not found");
   }
+
+  todos.splice(index, 1, { ...item, authorId });
+
+  await saveTodos(todos);
 
   return {
     ok: index > -1,
   };
 };
 
-export const deleteToDoByID = (id: TodoItemType["id"], authorId: string) => {
-  const index = Todos.findIndex((v) => v.id === id && v.authorId === authorId);
-  Todos.splice(index, 1);
+export const deleteToDoByID = async (
+  id: TodoItemType["id"],
+  authorId: string,
+) => {
+  if (isNaN(id) || !authorId) {
+    throw new ServerError(404, "Not found");
+  }
+
+  const todos = await loadTodos();
+  const index = todos.findIndex((v) => v.id === id && v.authorId === authorId);
+
+  if (index === -1) {
+    throw new ServerError(404, "Not found");
+  }
+
+  todos.splice(index, 1);
+  await saveTodos(todos);
 
   return id;
 };

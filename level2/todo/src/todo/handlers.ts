@@ -3,49 +3,48 @@ import { isRawToDo, isToDoItem } from "./type.ts";
 import { deleteToDoByID, getTodoItems, saveToDo, updateToDo } from "./db.ts";
 
 const TodoHandlers = {
-  getItems: (req: Request, res: Response) => {
-    if (req.session.userId)
-      res.send({ items: getTodoItems(req.session.userId) });
-    else {
-      res.send({ items: [] });
+  getItems: async (req: Request, res: Response) => {
+    if (!req.session.userId) {
+      return res.status(403).send({ error: "forbidden" });
     }
+    res.send({ items: await getTodoItems(req.session.userId) });
   },
-  editItem: (req: Request, res: Response) => {
+  editItem: async (req: Request, res: Response) => {
     const body = req.body;
 
-    if (isToDoItem(body) && req.session.userId) {
-      res.send(updateToDo(body, req.session.userId));
-    } else {
-      res.status(400).send({
+    if (!isToDoItem(body) || !req.session.userId) {
+      return res.status(400).send({
         error: true,
         message: "Invalid data",
       });
     }
+
+    res.send(await updateToDo(body, req.session.userId));
   },
-  addItem: (req: Request, res: Response) => {
+  addItem: async (req: Request, res: Response) => {
     const body = req.body;
 
-    if (isRawToDo(body) && req.session.userId) {
-      const id = saveToDo(body, req.session.userId);
-      res.send({ id });
-    } else {
-      res.status(400).send({
+    if (!isRawToDo(body) || !req.session.userId) {
+      return res.status(400).send({
         error: true,
         message: "Invalid data",
       });
     }
+
+    const id = await saveToDo(body, req.session.userId);
+    res.send({ id });
   },
-  deleteItem: (req: Request, res: Response) => {
+  deleteItem: async (req: Request, res: Response) => {
     const id = Number(req.body.id);
-    if (!isNaN(id) && req.session.userId) {
-      deleteToDoByID(id, req.session.userId);
-      res.send({ ok: true });
-    } else {
-      res.status(404).send({
+    if (isNaN(id) || !req.session.userId) {
+      return res.status(400).send({
         error: true,
         message: "Not found",
       });
     }
+
+    await deleteToDoByID(id, req.session.userId);
+    res.send({ ok: true });
   },
 };
 

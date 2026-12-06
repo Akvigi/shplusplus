@@ -15,16 +15,18 @@ export const hashPassword = (pass: string): string => {
   return `${salt}:${hash}`;
 };
 
-export const authCheck = (req: Request) => {
-  return !req.session.userId || !checkUserExistsById(req.session.userId);
+export const authCheck = async (req: Request) => {
+  return (
+    !req.session.userId || !(await checkUserExistsById(req.session.userId))
+  );
 };
 
-export const middlewareAuthCheck = (
+export const middlewareAuthCheck = async (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
-  if (authCheck(req)) {
+  if (await authCheck(req)) {
     res.status(401).send({ error: "forbidden" });
   } else {
     next();

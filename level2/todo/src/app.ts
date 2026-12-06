@@ -5,6 +5,7 @@ import { setupTodoRouting } from "./todo/index.ts";
 import { setupAuthRouting } from "./auth/index.ts";
 import { middlewareAuthCheck } from "./auth/helpers.ts";
 import { setupGlobalV2Routing } from "./globalRouting.ts";
+import { errorMiddleware } from "./helpers/error.ts";
 
 const SERVER_PORT = 3005;
 
@@ -28,6 +29,8 @@ router.use("/api/v1/items", middlewareAuthCheck);
 setupAuthRouting(router);
 setupTodoRouting(router);
 setupGlobalV2Routing(router);
+
+router.use("/api", errorMiddleware);
 
 router.use(express.static("public"));
 app.use("/", router);
