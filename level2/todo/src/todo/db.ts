@@ -26,6 +26,7 @@ export const updateToDo = async (item: TodoItemType, authorId: string) => {
     throw new ServerError(400, "data is corrupted");
   }
 
+  // const todos = await dataBaseClient.();
   const todos = await loadTodos();
   const index = todos.findIndex(
     (i) => i.id === item.id && i.authorId === authorId,
