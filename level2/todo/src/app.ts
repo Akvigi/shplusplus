@@ -45,7 +45,9 @@ const cleanUp = () => {
   if (!isClosing) {
     isClosing = true;
     server.close(async () => {
+      console.log("server closed");
       await disconnectFromMongoDB();
+      console.log("mongo db disconnected");
     });
   }
 };
