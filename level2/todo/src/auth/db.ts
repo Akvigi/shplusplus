@@ -1,9 +1,16 @@
 import type { AuthUser, UserType } from "./type.ts";
-import { loadUser, loadUsers, saveUserToStore } from "./data.ts";
 import { checkPassword, hashPassword } from "./helpers.ts";
+import { userCollection } from "../db/collections.ts";
+import { ServerError } from "../helpers/error.ts";
 
 export const saveUser = async (item: AuthUser) => {
-  await saveUserToStore({
+  const userInBase = await userCollection.findOne({
+    login: item.login,
+  });
+  if (userInBase) {
+    throw new ServerError(409, "user exists");
+  }
+  await userCollection.insertOne({
     login: item.login,
     id: crypto.randomUUID(),
     pass: hashPassword(item.pass),
@@ -13,7 +20,9 @@ export const saveUser = async (item: AuthUser) => {
 };
 
 export const checkLoginData = async (user: AuthUser) => {
-  const userInBase = (await loadUsers()).find((v) => v.login === user.login);
+  const userInBase = await userCollection.findOne({
+    login: user.login,
+  });
   let authorized = false;
 
   if (userInBase) {
@@ -23,5 +32,5 @@ export const checkLoginData = async (user: AuthUser) => {
   return { ok: authorized, id: userInBase?.id };
 };
 export const checkUserExistsById = async (id: UserType["id"]) => {
-  return !!(await loadUser(id));
+  return !!(await userCollection.findOne({ id }));
 };

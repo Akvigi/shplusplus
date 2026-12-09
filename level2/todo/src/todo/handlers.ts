@@ -35,8 +35,8 @@ const TodoHandlers = {
     res.send({ id });
   },
   deleteItem: async (req: Request, res: Response) => {
-    const id = Number(req.body.id);
-    if (isNaN(id) || !req.session.userId) {
+    const id = req.body.id;
+    if (!id || !req.session.userId) {
       return res.status(400).send({
         error: true,
         message: "Not found",

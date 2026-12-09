@@ -3,7 +3,7 @@ export interface RawTodoItemType {
 }
 
 export interface TodoItemType extends RawTodoItemType {
-  id: number;
+  id: string;
   checked: boolean;
 }
 
@@ -24,6 +24,6 @@ export const isToDoItem = (value: unknown): value is TodoItemType => {
     typeof v.text === "string" &&
     v.text.trim() !== "" &&
     typeof v.checked === "boolean" &&
-    typeof v.id === "number"
+    typeof v.id === "string"
   );
 };

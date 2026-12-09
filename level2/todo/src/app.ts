@@ -7,6 +7,7 @@ import { setupAuthRouting } from "./auth/index.ts";
 import { middlewareAuthCheck } from "./auth/helpers.ts";
 import { errorMiddleware } from "./helpers/error.ts";
 import { connectToMongoDB, disconnectFromMongoDB } from "./db/db.ts";
+import { createDBIndexing } from "./db/indexing.ts";
 
 const SERVER_PORT = Number(process.env.SERVER_PORT);
 
@@ -34,8 +35,10 @@ router.use("/api", errorMiddleware);
 router.use(express.static("public"));
 app.use("/", router);
 
+await connectToMongoDB();
+await createDBIndexing();
+
 const server = app.listen(SERVER_PORT, async () => {
-  await connectToMongoDB();
   console.log(`Server listening on port ${SERVER_PORT}`);
 });
 
