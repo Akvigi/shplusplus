@@ -38,7 +38,7 @@ app.use("/", router);
 await connectToMongoDB();
 await createDBIndexing();
 
-const server = app.listen(SERVER_PORT, async () => {
+const server = app.listen(SERVER_PORT, () => {
   console.log(`Server listening on port ${SERVER_PORT}`);
 });
 
