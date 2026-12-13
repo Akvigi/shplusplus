@@ -10,6 +10,7 @@
     "start": "node src/app.ts"
   },
   "dependencies": {
+    "connect-mongo": "^6.0.0",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "mongodb": "^7.10.0",

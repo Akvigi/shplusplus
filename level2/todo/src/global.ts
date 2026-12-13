@@ -3,5 +3,3 @@ declare module "express-session" {
     userId: string | undefined;
   }
 }
-
-process.loadEnvFile();

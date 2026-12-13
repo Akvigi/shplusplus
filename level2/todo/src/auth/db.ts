@@ -19,7 +19,9 @@ export const saveUser = async (item: AuthUser) => {
   return { ok: true };
 };
 
-export const checkLoginData = async (user: AuthUser) => {
+export const checkLoginData = async (
+  user: AuthUser,
+): Promise<{ ok: true; id: string } | { ok: false }> => {
   const userInBase = await userCollection.findOne({
     login: user.login,
   });
@@ -27,9 +29,10 @@ export const checkLoginData = async (user: AuthUser) => {
 
   if (userInBase) {
     authorized = checkPassword(user.pass, userInBase.pass);
+    return { ok: true, id: userInBase?.id };
   }
 
-  return { ok: authorized, id: userInBase?.id };
+  return { ok: false };
 };
 export const checkUserExistsById = async (id: UserType["id"]) => {
   return !!(await userCollection.findOne({ id }));

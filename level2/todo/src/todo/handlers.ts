@@ -36,6 +36,7 @@ const TodoHandlers = {
   },
   deleteItem: async (req: Request, res: Response) => {
     const id = req.body.id;
+
     if (!id || !req.session.userId) {
       return res.status(400).send({
         error: true,
@@ -43,8 +44,7 @@ const TodoHandlers = {
       });
     }
 
-    await deleteToDoByID(id, req.session.userId);
-    res.send({ ok: true });
+    res.send({ ok: await deleteToDoByID(id, req.session.userId) });
   },
 };
 

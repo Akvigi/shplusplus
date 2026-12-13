@@ -9,5 +9,4 @@ export const setupBookRouter = (router: Router) => {
 export const setupAdminBookRouter = (router: Router) => {
   router.post("/api/v1/books", bookHandlers.addBook);
   router.put("/api/v1/books/:id", bookHandlers.updateBook);
-  // router.post()
 };

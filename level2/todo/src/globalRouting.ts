@@ -18,7 +18,7 @@ const isAction = (value: unknown): value is Action =>
   (ALL_ACTIONS as readonly string[]).includes(value);
 
 export const setupGlobalV2Routing = (router: Router) => {
-  router.use("/api/v2/router", (req, res, next) => {
+  router.use("/api/v2/router", async (req, res, next) => {
     const action = req.query.action;
 
     if (typeof action !== "string" && !isAction(action)) {
@@ -26,7 +26,7 @@ export const setupGlobalV2Routing = (router: Router) => {
     }
 
     if (
-      authCheck(req) &&
+      (await authCheck(req)) &&
       (CLOSED_ACTIONS as readonly string[]).includes(action)
     ) {
       return res.status(403).send({ error: "forbidden" });
@@ -37,21 +37,7 @@ export const setupGlobalV2Routing = (router: Router) => {
   router.post("/api/v2/router", (req, res) => {
     const action = req.query.action as Action;
 
-    switch (action) {
-      case "login":
-        return AuthHandlers.login(req, res);
-      case "logout":
-        return AuthHandlers.logout(req, res);
-      case "register":
-        return AuthHandlers.register(req, res);
-      case "addItem":
-        return TodoHandlers.addItem(req, res);
-      case "getItems":
-        return TodoHandlers.getItems(req, res);
-      case "editItem":
-        return TodoHandlers.editItem(req, res);
-      case "deleteItem":
-        return TodoHandlers.deleteItem(req, res);
-    }
+    const actionHandler = { ...AuthHandlers, ...TodoHandlers };
+    actionHandler[action](req, res);
   });
 };

@@ -1,9 +1,14 @@
-import { type Router } from "express";
+import express from "express";
 import TodoHandlers from "./handlers.ts";
 
-export const setupTodoRouting = (router: Router) => {
-  router.get("/api/v1/items", TodoHandlers.getItems);
-  router.delete("/api/v1/items", TodoHandlers.deleteItem);
-  router.post("/api/v1/items", TodoHandlers.addItem);
-  router.put("/api/v1/items", TodoHandlers.editItem);
+export const setupTodoRouting = () => {
+  const todoRouter = express.Router();
+
+  todoRouter
+    .get("/api/v1/items", TodoHandlers.getItems)
+    .delete("/api/v1/items", TodoHandlers.deleteItem)
+    .post("/api/v1/items", TodoHandlers.addItem)
+    .put("/api/v1/items", TodoHandlers.editItem);
+
+  return todoRouter;
 };

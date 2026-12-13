@@ -14,13 +14,14 @@ const AuthHandlers = {
   login: async (req: Request, res: Response) => {
     const body = req.body;
     if (isAuthUser(body)) {
-      const { ok, id } = await checkLoginData(body);
-      if (ok && id) {
-        req.session.userId = id;
-        return res.send({ ok });
-      } else {
-        return res.status(404).send({ error: "not found" });
+      const resAuth = await checkLoginData(body);
+      if (resAuth.ok) {
+        req.session.userId = resAuth.id;
+
+        return res.send({ ok: true });
       }
+
+      return res.status(404).send({ error: "not found" });
     }
 
     res.status(400).send({ error: "Invalid data" });
