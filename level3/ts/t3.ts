@@ -42,7 +42,7 @@
 interface ValObj {
     [key: string]: {
         cvalue: string | number | ValObj | undefined
-    };
+    } | undefined;
 }
 
 
