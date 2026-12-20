@@ -1,21 +1,22 @@
 import type { Request, Response } from "express";
-import type { BookSearch } from "./type.ts";
+import { queryBook, queryBooks } from "./db.ts";
+import { ServerError } from "../app/error.ts";
+import { getBookSearchQuery } from "./type.ts";
 
 const bookHandlers = {
   getBooks: async (req: Request, res: Response) => {
-    if (!("offset" in req.query)) {
-      return;
-    }
-    const query = req.query as unknown as BookSearch;
-    res.send({ res: query });
+    const query = getBookSearchQuery(req.query);
+
+    res.send({ res: await queryBooks(query) });
   },
   getBook: async (req: Request, res: Response) => {
     const id = req.params.id;
-    if (typeof id !== "string") {
-      return;
+
+    if (typeof id !== "string" || !id) {
+      throw new ServerError(400, "Invalid book id");
     }
 
-    res.send({ res: id });
+    res.send({ res: await queryBook(id) });
   },
   addBook: async (req: Request, res: Response) => {
     const body = req.body;

@@ -4,40 +4,32 @@ import {
   setupBookRouter,
 } from "./feature/book/routes.ts";
 import { setupAdminAuth } from "./feature/admin/routes.ts";
+import { getConfig } from "./config.ts";
+import { setupServerCleanUp } from "./feature/app/cleanUp.ts";
+import { errorMiddleware } from "./feature/app/error.ts";
+import dataBase from "./db/index.ts";
 
-process.loadEnvFile();
+const main = async () => {
+  const app = express(),
+    router = express.Router();
 
-const SERVER_PORT = Number(process.env.SERVER_PORT);
+  router
+    .use("/admin/api", express.json())
+    .use("/api", express.json())
+    .use(setupAdminBookRouter())
+    .use(setupBookRouter())
+    .use(setupAdminAuth())
+    .use("/api", errorMiddleware)
+    .use(express.static("public"));
 
-const app = express();
+  app.use("/", router);
 
-const router = express.Router();
-
-router.use("/admin/api", express.json());
-router.use("/api", express.json());
-
-setupAdminBookRouter(router);
-setupBookRouter(router);
-setupAdminAuth(router);
-
-router.use(express.static("public"));
-
-app.use("/", router);
-
-const server = app.listen(SERVER_PORT, () => {
-  console.log(`Server listening on port ${SERVER_PORT}`);
-});
-
-let isClosing = false;
-
-const cleanUp = () => {
-  if (!isClosing) {
-    isClosing = true;
-    server.close(async () => {
-      console.log("server closed");
-    });
-  }
+  setupServerCleanUp(
+    app.listen(Number(getConfig().serverPort), async () => {
+      console.log(`Server listening on port ${getConfig().serverPort}`);
+      console.log(await dataBase.query("SELECT 1"));
+    }),
+  );
 };
 
-process.on("SIGINT", cleanUp);
-process.on("SIGTERM", cleanUp);
+await main();

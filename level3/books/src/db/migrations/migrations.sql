@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS executed_migrations
+(
+    name       VARCHAR(255) NOT NULL PRIMARY KEY,
+    executedAt TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
