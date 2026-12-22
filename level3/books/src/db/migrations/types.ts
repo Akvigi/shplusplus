@@ -1,3 +1,1 @@
-import type { RowDataPacket } from "mysql2";
-
-export type MigrationRow = RowDataPacket & { name: string; executedAt: string };
+export type MigrationRow = { name: string; executedAt: Date };

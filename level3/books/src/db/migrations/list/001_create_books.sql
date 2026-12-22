@@ -5,10 +5,10 @@ CREATE TABLE books
     author      VARCHAR(255) NOT NULL,
     year        INT UNSIGNED NOT NULL,
     pages       INT UNSIGNED NOT NULL,
-    createdAt   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     image       VARCHAR(255) NULL,
     description TEXT         NULL,
-    softDelete  BOOLEAN      NOT NULL DEFAULT FALSE,
     isbn        VARCHAR(100) NULL,
-    clicks      INT UNSIGNED NOT NULL DEFAULT 0
+    clicks      INT UNSIGNED NOT NULL DEFAULT 0,
+    softDelete  BOOLEAN      NOT NULL DEFAULT FALSE,
+    createdAt   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

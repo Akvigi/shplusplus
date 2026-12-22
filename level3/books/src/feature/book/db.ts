@@ -1,9 +1,14 @@
-import type { BookData, BookPageData, BookSearch } from "./type.ts";
+import type {
+  BookRowData,
+  BookSearch,
+  PageBookData,
+  SearchBookData,
+} from "./type.ts";
 
-export const queryBooks = (query: BookSearch): Promise<BookData[]> => {
+export const queryBooks = (query: BookSearch): Promise<SearchBookData[]> => {
   return [];
 };
 
-export const queryBook = (query: BookData["id"]): Promise<BookPageData> => {
+export const queryBook = (query: BookRowData["id"]): Promise<PageBookData> => {
   return [];
 };
