@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { queryBook, queryBooks } from "./db.ts";
 import { getBookSearchQuery } from "./type.ts";
 import { ServerError } from "../../shared/error.type.ts";
+import { z } from "zod";
 
 const bookHandlers = {
   getBooks: async (req: Request, res: Response) => {
@@ -10,18 +11,17 @@ const bookHandlers = {
     res.send({ res: await queryBooks(query) });
   },
   getBook: async (req: Request, res: Response) => {
-    const id = req.params.id;
+    const id = z.uuid().safeParse(req.params.id);
 
-    if (typeof id !== "string" || !id) {
+    if (!id.success) {
       throw new ServerError(400, "Invalid book id");
     }
 
-    res.send({ res: await queryBook(id) });
+    res.send({ res: await queryBook(id.data) });
   },
   addBook: async (req: Request, res: Response) => {
     const body = req.body;
   },
-  updateBook: async () => {},
   updateStatsBook: async () => {},
 };
 

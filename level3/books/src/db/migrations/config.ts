@@ -1,11 +1,13 @@
 import { z } from "zod";
 
-export const configSchema = z.object({
-  dbMigratorUser: z.string().nonempty(),
-  dbMigratorPassword: z.string().nonempty(),
-});
+const configSchema = z
+  .object({
+    dbMigratorUser: z.string().nonempty(),
+    dbMigratorPassword: z.string().nonempty(),
+  })
+  .readonly();
 
-export type Config = z.infer<typeof configSchema>;
+type Config = z.infer<typeof configSchema>;
 type ConfigCandidate = Record<keyof Config, string | undefined>;
 
 const rawConfig: ConfigCandidate = {

@@ -1,9 +1,9 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { MigrationRow } from "./types.ts";
-import type { RowDataPacket } from "mysql2";
 import { createDBPool } from "../connection.ts";
 import config from "./config.ts";
+import type { DbRows } from "../types.ts";
 
 const db = createDBPool(config.dbMigratorUser, config.dbMigratorPassword);
 
@@ -19,7 +19,7 @@ try {
 
   await db.query(migrations);
   const [executedMigrations] = await db.query<
-    (RowDataPacket & Pick<MigrationRow, "name">)[]
+    DbRows<Pick<MigrationRow, "name">>
   >("SELECT name FROM executed_migrations");
 
   const filesToExecute = files.filter(
