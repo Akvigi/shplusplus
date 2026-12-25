@@ -1,13 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-
-export class ServerError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
-    super();
-    this.status = status;
-    this.message = message;
-  }
-}
+import { ServerError } from "../shared/error.type.ts";
 
 export const errorMiddleware = (
   err: unknown,

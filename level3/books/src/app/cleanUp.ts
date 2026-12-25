@@ -1,5 +1,5 @@
 import type { Server } from "node:http";
-import dataBase from "../../db/index.ts";
+import dataBase from "../db/index.ts";
 
 export const setupServerCleanUp = (server: Server) => {
   let isClosing = false;

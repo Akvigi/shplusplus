@@ -1,14 +1,12 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { createDBPool } from "../index.ts";
 import type { MigrationRow } from "./types.ts";
 import type { RowDataPacket } from "mysql2";
-import { getConfig } from "../../config.ts";
+import { createDBPool } from "../connection.ts";
+import config from "./config.ts";
 
-const db = createDBPool(
-  getConfig().dbMigratorUser,
-  getConfig().dbMigratorPassword,
-);
+const db = createDBPool(config.dbMigratorUser, config.dbMigratorPassword);
+
 try {
   const files = (await readdir(path.join(import.meta.dirname, "list"))).sort(
     (a, b) => a.localeCompare(b),

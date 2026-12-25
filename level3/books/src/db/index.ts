@@ -1,15 +1,7 @@
-import { getConfig } from "../config.ts";
-import mysql, { type Pool } from "mysql2/promise";
+import { type Pool } from "mysql2/promise";
+import config from "../config.ts";
+import { createDBPool } from "./connection.ts";
 
-export const createDBPool = (user: string, password: string) => {
-  return mysql.createPool({
-    user,
-    socketPath: "/tmp/mysql.sock",
-    password,
-    database: getConfig().dbName,
-  });
-};
-
-const dataBase: Pool = createDBPool(getConfig().dbUser, getConfig().dbPassword);
+const dataBase: Pool = createDBPool(config.dbUser, config.dbPassword);
 
 export default dataBase;

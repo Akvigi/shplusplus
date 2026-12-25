@@ -1,5 +1,7 @@
-import { ServerError } from "../app/error.ts";
 import type { Request } from "express";
+import { z } from "zod";
+import { bookSearchSchema } from "./schema.ts";
+import { ServerError } from "../../shared/error.type.ts";
 
 export interface BookRowData {
   name: string;
@@ -32,24 +34,14 @@ export type PageBookData = Pick<
 >;
 
 export interface CreateBookDataParams {}
-export interface BookSearch {
-  offset: number;
-  search?: string;
-  author?: string;
-  year?: number;
-  page?: number;
-}
+
+export type BookSearch = z.infer<typeof bookSearchSchema>;
 
 export const getBookSearchQuery = (query: Request["query"]): BookSearch => {
-  if (!("offset" in query) || isNaN(Number(query.offset))) {
+  const parsedQuery = bookSearchSchema.safeParse(query);
+  if (!parsedQuery.success) {
     throw new ServerError(400, "Invalid query");
   }
 
-  return {
-    search: typeof query.search === "string" ? query.search : undefined,
-    author: typeof query.author === "string" ? query.author : undefined,
-    offset: Number(query.offset),
-    year: query.year ? Number(query.year) : undefined,
-    page: query.page ? Number(query.page) : undefined,
-  };
+  return parsedQuery.data;
 };

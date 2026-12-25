@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { queryBook, queryBooks } from "./db.ts";
-import { ServerError } from "../app/error.ts";
 import { getBookSearchQuery } from "./type.ts";
+import { ServerError } from "../../shared/error.type.ts";
 
 const bookHandlers = {
   getBooks: async (req: Request, res: Response) => {

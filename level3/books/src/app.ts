@@ -4,29 +4,28 @@ import {
   setupBookRouter,
 } from "./feature/book/routes.ts";
 import { setupAdminAuth } from "./feature/admin/routes.ts";
-import { getConfig } from "./config.ts";
-import { setupServerCleanUp } from "./feature/app/cleanUp.ts";
-import { errorMiddleware } from "./feature/app/error.ts";
+import { setupServerCleanUp } from "./app/cleanUp.ts";
+import { errorMiddleware } from "./middleware/errorMiddleware.ts";
 import dataBase from "./db/index.ts";
+import config from "./config.ts";
 
 const main = async () => {
   const app = express(),
     router = express.Router();
 
   router
-    .use("/admin/api", express.json())
-    .use("/api", express.json())
+    .use(["/api", "/admin/api"], express.json())
     .use(setupAdminBookRouter())
     .use(setupBookRouter())
     .use(setupAdminAuth())
-    .use("/api", errorMiddleware)
+    .use(["/api", "/admin/api"], errorMiddleware)
     .use(express.static("public"));
 
   app.use("/", router);
 
   setupServerCleanUp(
-    app.listen(Number(getConfig().serverPort), async () => {
-      console.log(`Server listening on port ${getConfig().serverPort}`);
+    app.listen(config.serverPort, async () => {
+      console.log(`Server listening on port ${config.serverPort}`);
       console.log(await dataBase.query("SELECT 1"));
     }),
   );
