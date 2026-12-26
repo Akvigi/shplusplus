@@ -1,0 +1,35 @@
+<a href="/">← К каталогу</a>
+<article class="book-details">
+  <img class="cover" src="{{image}}" alt="Обложка книги «{{name}}»" />
+  <div>
+    <h1>{{name}}</h1>
+    <dl class="facts">
+      <dt>Автор</dt>
+      <dd>{{author}}</dd>
+      <dt>Год</dt>
+      <dd>{{year}}</dd>
+      <dt>Страниц</dt>
+      <dd>{{pages}}</dd>
+      <dt>ISBN</dt>
+      <dd>{{isbn}}</dd>
+    </dl>
+    <button
+      class="btn btn-success btn-lg"
+      type="button"
+      id="want-book"
+      data-book-id="{{id}}"
+      onclick="document.getElementById('contacts').showModal()"
+    >
+      Хочу читать!
+    </button>
+    <h2>О книге</h2>
+    <p class="description">{{description}}</p>
+  </div>
+</article>
+<dialog id="contacts" aria-labelledby="contact-title">
+  <h2 id="contact-title">Как получить книгу</h2>
+  <p>Перед визитом позвоните в библиотеку и уточните, доступна ли книга.</p>
+  <p><a href="tel:+380991962469">099 196 24 69</a></p>
+  <address>Кропивницкий, переулок Васильевский, 10, 5-й этаж</address>
+  <form method="dialog"><button class="btn btn-success">Закрыть</button></form>
+</dialog>

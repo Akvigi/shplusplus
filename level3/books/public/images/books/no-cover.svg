@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300">
+  <rect width="200" height="300" fill="#ecf2ef"/>
+  <path d="M100 164q-16-12-43-10v-51q26-2 43 10 17-12 43-10v51q-27-2-43 10zm0-51v51" fill="none" stroke="#688679" stroke-width="3" stroke-linejoin="round"/>
+  <text x="100" y="195" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#486456">Нет обложки</text>
+</svg>

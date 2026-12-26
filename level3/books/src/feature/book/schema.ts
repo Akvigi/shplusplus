@@ -16,6 +16,7 @@ export const bookRowSchema = z.object({
   id: z.uuid(),
   image: z.string().nullable(),
   clicks: z.number().int().nonnegative(),
+  views: z.number().int().nonnegative(),
   description: z.string().nullable(),
   pages: z.number().int().positive(),
   isbn: z.string().nullable(),
@@ -39,7 +40,6 @@ export const pageBookDataSchema = bookRowSchema.pick({
   pages: true,
   isbn: true,
   description: true,
-  clicks: true,
 });
 
 export const searchBooksArraySchema = z.array(searchBookDataSchema);

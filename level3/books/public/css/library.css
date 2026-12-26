@@ -1,0 +1,262 @@
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font:
+    16px/1.5 Arial,
+    sans-serif;
+  color: #23384a;
+}
+main {
+  flex: 1;
+  max-width: 100%;
+  padding-block: 36px 64px;
+  overflow-wrap: anywhere;
+}
+a,
+summary {
+  color: #116d43;
+}
+a:hover,
+a:focus {
+  color: #09492c;
+}
+.bar,
+.site-header nav,
+.page-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.bar {
+  justify-content: space-between;
+}
+.bar::before,
+.bar::after {
+  display: none;
+}
+.site-header {
+  border-bottom: 4px solid #27ae60;
+}
+.site-header .bar {
+  min-height: 84px;
+}
+.brand,
+.brand:hover,
+.brand:focus {
+  color: #121b22;
+  font-size: 46px;
+  font-weight: bold;
+  letter-spacing: -3px;
+  line-height: 1;
+  text-decoration: none;
+}
+.brand span {
+  color: #20964e;
+}
+.site-footer {
+  padding-block: 22px;
+  background: #f3f6f5;
+  color: #506253;
+}
+h1,
+h2 {
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+}
+h1 {
+  font-size: clamp(26px, 4vw, 36px);
+}
+h2 {
+  font-size: 23px;
+  margin: 28px 0 14px;
+}
+.btn-success {
+  background: #147643;
+  border-color: #147643;
+}
+.btn-success:hover,
+.btn-success:focus {
+  background: #105d36;
+  border-color: #105d36;
+}
+.btn,
+.form-control {
+  min-height: 42px;
+  font-size: 16px;
+}
+a.btn,
+span.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+label {
+  margin: 0;
+  min-width: 0;
+  font-size: 14px;
+}
+label input,
+label select,
+label textarea {
+  margin-top: 6px;
+  max-width: 100%;
+}
+.filters,
+.editor {
+  display: grid;
+  align-items: end;
+  gap: 16px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 100px auto auto;
+}
+.filters {
+  margin: 22px 0 34px;
+}
+.filters a {
+  padding-block: 9px;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 30px 24px;
+}
+.cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2/3;
+  object-fit: contain;
+  background: #f1f4f3;
+}
+.book-card h2 {
+  color: #23384a;
+  font-size: 18px;
+  margin: 12px 0 5px;
+}
+.book-card p {
+  color: #596875;
+  margin: 0;
+  font-size: 14px;
+}
+.page-links {
+  justify-content: center;
+  gap: 8px;
+  margin-top: 32px;
+}
+.page-links:empty {
+  display: none;
+}
+.page-links .btn {
+  min-width: 42px;
+}
+.page-links span {
+  cursor: default;
+}
+.book-details {
+  display: grid;
+  grid-template-columns: minmax(180px, 29%) 1fr;
+  gap: 5%;
+  margin-top: 24px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 24px;
+  margin: 24px 0;
+}
+.facts dt {
+  color: #596875;
+  font-weight: normal;
+}
+.description {
+  white-space: pre-line;
+  max-width: 68ch;
+}
+dialog {
+  width: min(440px, 92vw);
+  margin: auto;
+  padding: 28px;
+  color: inherit;
+  border: 0;
+  border-radius: 8px;
+}
+dialog::backdrop {
+  background: rgba(15, 35, 40, 0.55);
+}
+dialog h2 {
+  margin-top: 0;
+}
+.empty-state {
+  grid-column: 1/-1;
+  padding: 42px 12px;
+  text-align: center;
+}
+.empty-state p {
+  margin: 16px auto;
+}
+.table-responsive {
+  overflow-x: auto;
+  margin-top: 24px;
+}
+.table {
+  margin: 0;
+  font-size: 15px;
+}
+.table th:first-child {
+  width: 32%;
+}
+.table td:last-child {
+  min-width: 136px;
+}
+summary {
+  cursor: pointer;
+  display: list-item;
+}
+details button {
+  margin-top: 8px;
+}
+.editor {
+  max-width: 780px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wide {
+  grid-column: 1/-1;
+}
+#add-book {
+  border-top: 1px solid #dce5df;
+  margin-top: 32px;
+}
+@media (max-width: 767px) {
+  .site-header .bar {
+    min-height: 68px;
+    gap: 10px;
+  }
+  .site-header nav {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .brand {
+    font-size: 35px;
+  }
+  .filters,
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .filters label:first-child {
+    grid-column: 1/-1;
+  }
+  .filters a {
+    text-align: center;
+  }
+  .editor,
+  .book-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .book-details .cover {
+    max-width: 230px;
+    margin: auto;
+  }
+}

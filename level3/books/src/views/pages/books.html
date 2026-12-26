@@ -1,0 +1,38 @@
+<h1>Каталог книг</h1>
+<form class="filters" action="/" method="get" role="search">
+  <input type="hidden" name="offset" value="0" />
+  <label
+    >Название
+    <input
+      class="form-control"
+      type="search"
+      name="search"
+      placeholder="Найти книгу"
+      value="{{search}}"
+    />
+  </label>
+  <label
+    >Автор
+    <select class="form-control" name="author">
+      <option value="">Все авторы</option>
+      {{{authorOptions}}}
+    </select>
+  </label>
+  <label
+    >Год
+    <input
+      class="form-control"
+      name="year"
+      type="number"
+      min="1"
+      step="1"
+      value="{{year}}"
+    />
+  </label>
+  <button class="btn btn-success" type="submit">Найти</button>
+  <a href="/">Сбросить</a>
+</form>
+<section class="shelf" aria-label="Книги">{{{books}}}</section>
+<nav class="page-links" aria-label="Страницы каталога">
+  {{{previous}}} {{{next}}}
+</nav>

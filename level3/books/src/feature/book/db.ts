@@ -1,6 +1,7 @@
 import type {
   BookRowData,
   BookSearch,
+  BookStat,
   PageBookData,
   SearchBookData,
 } from "./type.ts";
@@ -8,6 +9,7 @@ import dataBase from "../../db/index.ts";
 import { ServerError } from "../../shared/error.type.ts";
 import { rowsPageBookArraySchema, searchBooksArraySchema } from "./schema.ts";
 import { escapeLike } from "../../db/helpers.ts";
+import type { ResultSetHeader } from "mysql2";
 
 export const queryBooks = async (
   query: BookSearch,
@@ -45,7 +47,7 @@ export const queryBook = async (
 ): Promise<PageBookData> => {
   const [rows] = await dataBase.execute(
     `
-        SELECT id, name, author, year, pages, image, description, isbn, clicks from books
+        SELECT id, name, author, year, pages, image, description, isbn from books
         WHERE id = ? AND softDelete = false
         `,
     [id],
@@ -58,4 +60,24 @@ export const queryBook = async (
   }
 
   return book;
+};
+
+export const queryBookStatCounter = async (
+  id: string,
+  field: BookStat,
+): Promise<boolean> => {
+  const [result] = await dataBase.execute<ResultSetHeader>(
+    `
+    UPDATE books
+    SET ${field} = ${field} + 1
+    WHERE id = ? AND softDelete = false;
+   `,
+    [id],
+  );
+
+  if (result.affectedRows > 1) {
+    throw new ServerError(500, "Something went wrong");
+  }
+
+  return result.affectedRows > 0;
 };

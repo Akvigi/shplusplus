@@ -1,0 +1,22 @@
+<tr>
+  <th scope="row"><a href="/books/{{id}}">{{name}}</a></th>
+  <td>{{author}}</td>
+  <td>{{year}}</td>
+  <td>{{views}}</td>
+  <td>{{clicks}}</td>
+  <td>
+    <details>
+      <summary class="text-danger">Удалить</summary>
+      <form method="post" action="/admin/books/{{id}}/delete">
+        <input type="hidden" name="_csrf" value="{{csrfToken}}" />
+        <button
+          class="btn btn-danger btn-sm"
+          aria-label="Удалить книгу «{{name}}»"
+          type="submit"
+        >
+          Подтвердить
+        </button>
+      </form>
+    </details>
+  </td>
+</tr>

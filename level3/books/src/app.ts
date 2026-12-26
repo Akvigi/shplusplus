@@ -6,7 +6,6 @@ import {
 import { setupAdminAuth } from "./feature/admin/routes.ts";
 import { setupServerCleanUp } from "./app/cleanUp.ts";
 import { errorMiddleware } from "./middleware/errorMiddleware.ts";
-import dataBase from "./db/index.ts";
 import config from "./config.ts";
 
 const main = async () => {
@@ -18,7 +17,7 @@ const main = async () => {
     .use(setupAdminBookRouter())
     .use(setupBookRouter())
     .use(setupAdminAuth())
-    .use(["/api", "/admin/api"], errorMiddleware)
+    .use(["/"], errorMiddleware)
     .use(express.static("public"));
 
   app.use("/", router);
@@ -26,7 +25,6 @@ const main = async () => {
   setupServerCleanUp(
     app.listen(config.serverPort, async () => {
       console.log(`Server listening on port ${config.serverPort}`);
-      console.log(await dataBase.query("SELECT 1"));
     }),
   );
 };
