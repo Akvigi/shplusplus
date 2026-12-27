@@ -1,0 +1,5 @@
+CREATE TABLE authors
+(
+    id   CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+    name VARCHAR(255) NOT NULL
+);

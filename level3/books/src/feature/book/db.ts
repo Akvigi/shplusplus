@@ -10,50 +10,69 @@ import { ServerError } from "../../shared/error.type.ts";
 import { rowsPageBookArraySchema, searchBooksArraySchema } from "./schema.ts";
 import { escapeLike } from "../../db/helpers.ts";
 import type { ResultSetHeader } from "mysql2";
+import { SEARCH_BOOKS_LIMIT } from "./constants.ts";
 
 export const queryBooks = async (
   query: BookSearch,
-): Promise<SearchBookData[]> => {
-  const params: (string | number)[] = [];
-  const conditions: string[] = ["softDelete = false"];
+): Promise<{ data: SearchBookData[]; hasNext: boolean }> => {
+  const params: (string | number)[] = [],
+    conditions: string[] = ["softDelete = false"];
 
   if (query.search) {
-    conditions.push(`name LIKE ? ESCAPE '!'`);
+    conditions.push(`b.name LIKE ? ESCAPE '!'`);
     params.push(`%${escapeLike(query.search)}%`);
   }
   if (query.year) {
-    conditions.push(`year = ?`);
+    conditions.push(`b.year = ?`);
     params.push(query.year);
   }
   if (query.author) {
-    conditions.push(`author LIKE ? ESCAPE '!'`);
-    params.push(`%${escapeLike(query.author)}%`);
+    conditions.push(`EXISTS (
+      SELECT 1
+      FROM books_authors as ba
+      WHERE ba.author_id = ? AND ba.book_id = b.id
+    )`);
+    params.push(query.author);
   }
 
   const [rows] = await dataBase.execute(
-    `
-        SELECT id, name, author, year, image from books
+      `
+        SELECT b.id, b.name, b.year, b.image,
+               JSON_ARRAYAGG(a.name) as authors
+        FROM books AS b
+        INNER JOIN books_authors as b_a ON b_a.book_id = b.id
+        INNER JOIN authors as a ON b_a.author_id = a.id
         WHERE ${conditions.join(" AND ")}
-        LIMIT ${query.limit} OFFSET ${query.offset};
+        GROUP BY b.id
+        LIMIT ${SEARCH_BOOKS_LIMIT + 1} OFFSET ${query.offset};
         `,
-    params,
-  );
+      params,
+    ),
+    data = searchBooksArraySchema.parse(rows);
 
-  return searchBooksArraySchema.parse(rows);
+  return {
+    data: data.slice(0, SEARCH_BOOKS_LIMIT),
+    hasNext: data.length > SEARCH_BOOKS_LIMIT,
+  };
 };
 
 export const queryBook = async (
   id: BookRowData["id"],
 ): Promise<PageBookData> => {
   const [rows] = await dataBase.execute(
-    `
-        SELECT id, name, author, year, pages, image, description, isbn from books
-        WHERE id = ? AND softDelete = false
+      `
+        SELECT 
+          b.id, b.name, b.year, b.pages, b.image, b.description, b.isbn,
+          JSON_ARRAYAGG(authors.name) as authors
+        FROM books as b
+        INNER JOIN books_authors ON b.id = books_authors.book_id
+        INNER JOIN authors ON books_authors.author_id = authors.id
+        WHERE b.id = ? AND softDelete = false
+        GROUP BY b.id;
         `,
-    [id],
-  );
-
-  const [book] = rowsPageBookArraySchema.parse(rows);
+      [id],
+    ),
+    [book] = rowsPageBookArraySchema.parse(rows);
 
   if (!book) {
     throw new ServerError(404, "No data");

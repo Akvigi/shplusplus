@@ -3,7 +3,7 @@ import path from "node:path";
 
 type RenderData = Record<string, unknown>;
 
-const render = (view: string, data?: RenderData): string => {
+export const render = (view: string, data?: RenderData): string => {
   if (!data) {
     return view;
   }
@@ -16,10 +16,12 @@ const render = (view: string, data?: RenderData): string => {
         return "";
       }
 
-      const result = String(dataValue);
       if (fragmentKey) {
-        return result;
+        return String(dataValue);
       }
+      const result = Array.isArray(dataValue)
+        ? dataValue.join(", ")
+        : String(dataValue);
       return result
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
@@ -28,6 +30,14 @@ const render = (view: string, data?: RenderData): string => {
         .replaceAll("'", "&#39;");
     },
   );
+};
+export const renderPartial = async (partial: string, data: RenderData) => {
+  const file = await readFile(
+    path.join(import.meta.dirname, "partials", `${partial}.html`),
+    "utf8",
+  );
+
+  return render(file, data);
 };
 
 const renderLayout = async (content: string, title: string) => {
