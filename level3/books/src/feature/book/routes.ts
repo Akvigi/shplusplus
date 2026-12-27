@@ -11,8 +11,6 @@ export const setupBookRouter = () => {
 };
 export const setupAdminBookRouter = () => {
   const router = Router();
-  router
-    .get("/", bookHandlers.getBooks)
-    .post("/api/v1/books", bookHandlers.addBook);
+  router.post("/admin/api/v1/books", bookHandlers.addBook);
   return router;
 };

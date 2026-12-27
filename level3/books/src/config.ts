@@ -12,6 +12,8 @@ export const configSchema = z
     dbUser: z.string().nonempty(),
     dbPassword: z.string().nonempty(),
     dbName: z.string().nonempty(),
+    adminUser: z.string().nonempty(),
+    adminPassword: z.string().nonempty(),
   })
   .readonly();
 
@@ -25,6 +27,8 @@ const rawConfig: ConfigCandidate = {
   dbUser: process.env.DB_USER,
   dbPassword: process.env.DB_PASSWORD,
   dbName: process.env.DB_NAME,
+  adminUser: process.env.ADMIN_USER,
+  adminPassword: process.env.ADMIN_PASS,
 };
 const config = configSchema.safeParse(rawConfig);
 

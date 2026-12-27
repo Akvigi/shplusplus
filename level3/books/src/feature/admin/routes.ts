@@ -1,15 +1,9 @@
 import { Router } from "express";
-import authHandlers from "./handlers.ts";
+import adminHandlers from "./handlers.ts";
 
-export const setupAdminAuth = () => {
+export const setupAdminRouter = () => {
   const router = Router();
-  router
-    .post("/admin/api/v1/login", authHandlers.login)
-    .post("/admin/api/v1/register", authHandlers.register);
-  return router;
-};
-export const setupAdminBookRouter = () => {
-  const router = Router();
-  // router.post()
+  router.get("/admin", adminHandlers.getAdminDashboard);
+
   return router;
 };

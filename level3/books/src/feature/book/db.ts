@@ -43,7 +43,8 @@ export const queryBooks = async (
         INNER JOIN books_authors as b_a ON b_a.book_id = b.id
         INNER JOIN authors as a ON b_a.author_id = a.id
         WHERE ${conditions.join(" AND ")}
-        GROUP BY b.id
+        GROUP BY b.id, b.createdAt
+        ORDER BY b.createdAt DESC, b.id DESC
         LIMIT ${SEARCH_BOOKS_LIMIT + 1} OFFSET ${query.offset};
         `,
       params,

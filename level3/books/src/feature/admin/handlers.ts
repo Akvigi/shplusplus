@@ -1,18 +1,10 @@
 import type { Request, Response } from "express";
+import { renderPage } from "../../views/render.ts";
 
-const authHandlers = {
-  login: async (req: Request, res: Response) => {
-    const query = req.body;
-    res.send({ res: query });
-  },
-  register: async (req: Request, res: Response) => {
-    const id = req.params.id;
-    if (typeof id !== "string") {
-      return;
-    }
-
-    res.send({ res: id });
+const adminHandlers = {
+  getAdminDashboard: async (req: Request, res: Response) => {
+    res.send(await renderPage("admin", "Админка"));
   },
 };
 
-export default authHandlers;
+export default adminHandlers;

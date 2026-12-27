@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { ServerError } from "../shared/error.type.ts";
+import { ServerError } from "../../shared/error.type.ts";
 
 export const errorMiddleware = (
   err: unknown,
