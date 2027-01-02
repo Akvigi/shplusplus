@@ -1,6 +1,6 @@
 import type { BookSearch, SearchBookData } from "./type.ts";
 import { SEARCH_BOOKS_LIMIT } from "./constants.ts";
-import { renderPartial } from "../../views/render.ts";
+import { renderPartial } from "../../../views/render.ts";
 import type { AuthorData } from "../author/type.ts";
 import { prepareBookForSearch } from "./helper.ts";
 

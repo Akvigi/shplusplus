@@ -2,7 +2,7 @@ import express from "express";
 import {
   setupAdminBookRouter,
   setupBookRouter,
-} from "./feature/book/routes.ts";
+} from "./feature/library/book/routes.ts";
 import { setupServerCleanUp } from "./app/cleanUp.ts";
 import { errorMiddleware } from "./app/middleware/errorMiddleware.ts";
 import config from "./config.ts";

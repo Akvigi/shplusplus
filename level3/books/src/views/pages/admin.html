@@ -28,7 +28,7 @@
 <section id="add-book">
   <h2>Новая книга</h2>
   <form
-    action="/admin/books"
+    action="/admin/api/v1/books"
     method="post"
     enctype="multipart/form-data"
     class="editor"
@@ -38,10 +38,46 @@
       >Название
       <input class="form-control" name="name" required maxlength="255" />
     </label>
-    <label class="wide"
-      >Автор
-      <input class="form-control" name="author" required maxlength="255" />
-    </label>
+    <div class="wide author-editor" role="group" aria-labelledby="authors-title">
+      <strong id="authors-title">Авторы</strong>
+      <small id="authors-help">
+        Укажите до трёх авторов или оставьте поля пустыми. Можно выбрать имя из
+        подсказок или ввести новое.
+      </small>
+      <datalist id="authors-list">{{{authorOptions}}}</datalist>
+      <div id="author-fields">
+        <input
+          class="form-control"
+          name="authors[]"
+          list="authors-list"
+          aria-label="Автор 1"
+          aria-describedby="authors-help"
+          placeholder="Автор 1"
+          autocomplete="off"
+          maxlength="255"
+        />
+        <input
+          class="form-control"
+          name="authors[]"
+          list="authors-list"
+          aria-label="Автор 2"
+          aria-describedby="authors-help"
+          placeholder="Автор 2"
+          autocomplete="off"
+          maxlength="255"
+        />
+        <input
+          class="form-control"
+          name="authors[]"
+          list="authors-list"
+          aria-label="Автор 3"
+          aria-describedby="authors-help"
+          placeholder="Автор 3"
+          autocomplete="off"
+          maxlength="255"
+        />
+      </div>
+    </div>
     <label
       >Год издания
       <input class="form-control" type="number" name="year" min="1" required />
@@ -71,3 +107,4 @@
     </div>
   </form>
 </section>
+<script type="module" src="/js/admin-authors.js"></script>

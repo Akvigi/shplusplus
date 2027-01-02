@@ -260,3 +260,28 @@ details button {
     margin: auto;
   }
 }
+.author-editor {
+  font-size: 14px;
+}
+.author-editor small {
+  display: block;
+  color: #596875;
+  font-size: inherit;
+}
+#author-fields {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (min-width: 768px) {
+  #author-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.book-card .book-authors:not(:empty)::after {
+  content: " · ";
+}
+.facts .book-authors:empty::before,
+.table .book-authors:empty::before {
+  content: "Не указаны";
+}

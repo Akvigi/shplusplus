@@ -2,13 +2,14 @@ import type {
   BookRowData,
   BookSearch,
   BookStat,
+  CreateBookDataParams,
   PageBookData,
   SearchBookData,
 } from "./type.ts";
-import dataBase from "../../db/index.ts";
-import { ServerError } from "../../shared/error.type.ts";
+import dataBase from "../../../db/index.ts";
+import { ServerError } from "../../../shared/error.type.ts";
 import { rowsPageBookArraySchema, searchBooksArraySchema } from "./schema.ts";
-import { escapeLike } from "../../db/helpers.ts";
+import { escapeLike } from "../../../db/helpers.ts";
 import type { ResultSetHeader } from "mysql2";
 import { SEARCH_BOOKS_LIMIT } from "./constants.ts";
 
@@ -40,8 +41,8 @@ export const queryBooks = async (
         SELECT b.id, b.name, b.year, b.image,
                JSON_ARRAYAGG(a.name) as authors
         FROM books AS b
-        INNER JOIN books_authors as b_a ON b_a.book_id = b.id
-        INNER JOIN authors as a ON b_a.author_id = a.id
+         LEFT JOIN books_authors as b_a ON b_a.book_id = b.id
+         LEFT JOIN authors as a ON b_a.author_id = a.id
         WHERE ${conditions.join(" AND ")}
         GROUP BY b.id, b.createdAt
         ORDER BY b.createdAt DESC, b.id DESC
@@ -80,6 +81,22 @@ export const queryBook = async (
   }
 
   return book;
+};
+
+export const queryAddBook = async (
+  bookData: CreateBookDataParams,
+): Promise<{ ok: boolean; id: string }> => {
+  const { name, year, pages, image, description, isbn } = bookData,
+    id = crypto.randomUUID(),
+    [bookRes] = await dataBase.execute<ResultSetHeader>(
+      `
+        INSERT INTO books (id, name, year, pages, image, description, isbn)  
+          VALUES (?, ?, ?, ?, ?, ?, ?);
+        `,
+      [id, name, year, pages, image || null, description, isbn],
+    );
+
+  return { ok: bookRes.affectedRows > 0, id };
 };
 
 export const queryBookStatCounter = async (
